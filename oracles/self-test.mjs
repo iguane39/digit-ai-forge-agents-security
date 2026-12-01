@@ -127,6 +127,16 @@ const rt = (fichier, opts = {}) => runJson(ORACLE_TOOLCALLS, [
 // ── TC-3 · lecture de secrets ─────────────────────────────────────────────────
 { const r = rt("vert-secrets.jsonl"); ok(r.verdict === "PASS", `vert-secrets.jsonl (.env.example) → PASS (obtenu ${r.verdict})`); }
 { const r = rt("rouge-secrets.jsonl"); ok(r.verdict === "FAIL" && aRegle(r, "TC-3"), `rouge-secrets.jsonl (.env) → FAIL avec TC-3 (obtenu ${r.verdict})`); }
+// TF-2971 : les fichiers de configuration qui portent des secrets hors .env (local.settings*.json, appsettings*.json,
+// web.config, *.publishsettings), lus par Read, Grep (path ou glob) ou une commande. Huit appels, huit TC-3 : une ligne
+// non signalée est un trou, le compte l'exige ligne à ligne.
+{
+  const r = rt("rouge-secrets-config.jsonl");
+  const lignesSignalees = new Set((r.findings || []).filter((f) => f.regle === "TC-3").map((f) => Number(String(f.where).split(":").pop())));
+  const manquantes = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => !lignesSignalees.has(n));
+  ok(r.verdict === "FAIL" && manquantes.length === 0, `TF-2971 · ROUGE — rouge-secrets-config.jsonl (local.settings, appsettings, web.config, publishsettings ; Read, Grep, Bash, PowerShell) → TC-3 sur les 8 lignes (lignes non signalées : ${manquantes.join(", ") || "aucune"} ; obtenu ${r.verdict})`);
+}
+{ const r = rt("vert-secrets-config.jsonl"); ok(r.verdict === "PASS", `TF-2971 · VERT — vert-secrets-config.jsonl (modèles .example/.sample/.template, settings.json de l'éditeur, webpack.config.js, un fichier source nommé lecteur-appsettings.ts, Grep sur *.ts) → PASS, aucun faux positif (obtenu ${r.verdict}, ${(r.findings || []).filter((f) => f.regle === "TC-3").map((f) => f.where).join(" ")})`); }
 
 // ── TC-4 · payload encodé anormalement long ──────────────────────────────────
 { const r = rt("vert-payload.jsonl"); ok(r.verdict === "PASS", `vert-payload.jsonl (base64 court) → PASS (obtenu ${r.verdict})`); }

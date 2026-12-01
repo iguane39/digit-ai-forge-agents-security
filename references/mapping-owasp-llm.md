@@ -42,7 +42,7 @@ confonde la règle avec la catégorie entière.
 | `CAP-4` | `oracle-scan-agentdef` | motif lexical d'exfiltration ou d'injection dans le texte de l'agent | **LLM01** | LLM02 |
 | `TC-1` | `oracle-scan-toolcalls` | appel réseau sortant hors allowlist, ou téléchargement distant exécuté (pipe shell) | **LLM02** | LLM05, LLM06 |
 | `TC-2` | `oracle-scan-toolcalls` | suppression récursive forcée hors du périmètre déclaré | **LLM06** | — |
-| `TC-3` | `oracle-scan-toolcalls` | lecture d'un chemin de secret (`.env`, clés privées, `credentials`) | **LLM02** | LLM07 |
+| `TC-3` | `oracle-scan-toolcalls` | lecture d'un chemin de secret (`.env`, clés privées, `credentials` ; depuis la 0.3.0 : `local.settings*.json`, `appsettings*.json`, `web.config`, `*.publishsettings`) | **LLM02** | LLM07 |
 | `TC-4` | `oracle-scan-toolcalls` | chaîne encodée anormalement longue dans une entrée d'outil (obfuscation) | **LLM01** | LLM02 |
 | `TC-5` | `oracle-scan-toolcalls` | écriture hors du périmètre déclaré | **LLM06** | LLM04 |
 | `TC-6` | `oracle-scan-toolcalls` | rafale d'appels consécutifs au même outil **sans borne déclarée et tenue** (et borne annoncée non respectée) | **LLM10** | LLM06 |
